@@ -1,0 +1,212 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I LOVE YOU ❤️</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #111;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        #startHeart {
+            font-size: 120px;
+            cursor: pointer;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.15);
+            }
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 22px;
+            pointer-events: none;
+        }
+
+        .pixel {
+            position: absolute;
+            opacity: 0;
+            font-size: 26px;
+            transition: 0.3s;
+        }
+
+        .pixel.show {
+            opacity: 1;
+        }
+
+        #message {
+            position: absolute;
+            font-size: 80px;
+            font-weight: bold;
+            color: #ff4d6d;
+            display: none;
+            text-shadow: 0 0 20px #ff4d6d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="startHeart">❤️</div>
+    <div id="message">I LOVE YOU</div>
+
+    <script>
+
+        const startHeart =
+            document.getElementById("startHeart");
+
+        const message =
+            document.getElementById("message");
+
+        startHeart.addEventListener("click", () => {
+
+            startHeart.style.display = "none";
+
+            const textPixels = [];
+
+            const text =
+                "I LOVE YOU";
+
+            const canvas =
+                document.createElement("canvas");
+
+            const ctx =
+                canvas.getContext("2d");
+
+            canvas.width = 1000;
+            canvas.height = 300;
+
+            ctx.fillStyle = "white";
+            ctx.font = "bold 120px Arial";
+            ctx.fillText(text, 50, 180);
+
+            const data =
+                ctx.getImageData(
+                    0, 0,
+                    canvas.width,
+                    canvas.height
+                ).data;
+
+            for (let y = 0; y < canvas.height; y += 8) {
+
+                for (let x = 0; x < canvas.width; x += 8) {
+
+                    const index =
+                        (y * canvas.width + x) * 4;
+
+                    if (data[index + 3] > 128) {
+
+                        textPixels.push({
+                            x:
+                                window.innerWidth / 2
+                                - 500 / 2 + x,
+
+                            y:
+                                window.innerHeight / 2
+                                - 150 + y
+                        });
+
+                    }
+                }
+            }
+
+            textPixels.forEach((p, i) => {
+
+                setTimeout(() => {
+
+                    const heart =
+                        document.createElement("div");
+
+                    heart.className =
+                        "heart";
+
+                    heart.innerHTML =
+                        "❤️";
+
+                    heart.style.left =
+                        (window.innerWidth / 2) + "px";
+
+                    heart.style.top =
+                        (window.innerHeight) + "px";
+
+                    document.body.appendChild(
+                        heart
+                    );
+
+                    requestAnimationFrame(() => {
+
+                        heart.style.transition =
+                            "all 1.5s ease-out";
+
+                        heart.style.left =
+                            p.x + "px";
+
+                        heart.style.top =
+                            p.y + "px";
+
+                    });
+
+                    setTimeout(() => {
+
+                        heart.remove();
+
+                        const fixed =
+                            document.createElement(
+                                "div"
+                            );
+
+                        fixed.className =
+                            "pixel show";
+
+                        fixed.innerHTML =
+                            "❤️";
+
+                        fixed.style.left =
+                            p.x + "px";
+
+                        fixed.style.top =
+                            p.y + "px";
+
+                        document.body.appendChild(
+                            fixed
+                        );
+
+                    }, 1500);
+
+                }, i * 20);
+
+            });
+
+            setTimeout(() => {
+
+                message.style.display =
+                    "block";
+
+            }, textPixels.length * 20 + 1500);
+
+        });
+
+    </script>
+
+</body>
+
+</html>
+```
